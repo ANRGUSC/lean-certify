@@ -1,5 +1,6 @@
 # Correctness on the Lean Kernel Arena's tests, then coverage and speed on ANRGUSC modules.
-# Nothing is written to other repositories. Results are printed as base64 so that they can be committed.
+# con-panqueque is left out: its build compiles a verified compiler and ran for more than 20 minutes
+# without finishing. Nothing is written to other repositories. Results are printed as base64 so that they can be committed.
 name: Bench
 on:
   push:
@@ -18,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        checker: [doppio, con-leche, con-ron, con-agua, con-panqueque, leap-kernel, nanoda, bee-lean, official]
+        checker: [doppio, con-leche, con-ron, con-agua, leap-kernel, nanoda, bee-lean, official]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        checker: [doppio, con-leche, con-ron, con-agua, con-panqueque, leap-kernel, nanoda, bee-lean, official]
+        checker: [doppio, con-leche, con-ron, con-agua, leap-kernel, nanoda, bee-lean, official]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
