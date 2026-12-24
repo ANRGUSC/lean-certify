@@ -131,9 +131,9 @@ partial def constant (n : Name) : P Unit := do
 end
 
 def kindOf : ConstantInfo → String
-  | .thmInfo _ => "theorem" | .axiomInfo _ => "axiom" | .defnInfo _ => "definition"
-  | .opaqueInfo _ => "opaque constant" | .quotInfo _ => "quotient primitive"
-  | .inductInfo _ => "inductive type" | .ctorInfo _ => "constructor" | .recInfo _ => "recursor"
+  | .thmInfo _ => "a theorem" | .axiomInfo _ => "an axiom" | .defnInfo _ => "a definition"
+  | .opaqueInfo _ => "an opaque constant" | .quotInfo _ => "a quotient primitive"
+  | .inductInfo _ => "an inductive type" | .ctorInfo _ => "a constructor" | .recInfo _ => "a recursor"
 
 def parseName (s : String) : IO Name :=
   match Syntax.decodeNameLit ("`" ++ s) with
@@ -192,7 +192,7 @@ def describe (req : Json) (out : IO.FS.Handle) : IO Json := do
       let n ← parseName s
       match env.find? n with
       | some (.thmInfo _) => chosen := chosen.push n
-      | some c => problems := problems.push <| Json.mkObj [("name", Json.str s), ("problem", Json.str s!"is a {kindOf c}, not a theorem")]
+      | some c => problems := problems.push <| Json.mkObj [("name", Json.str s), ("problem", Json.str s!"is {kindOf c}, not a theorem")]
       | none => problems := problems.push <| Json.mkObj [("name", Json.str s), ("problem", Json.str "is not declared in the built modules")]
   let run : P (Array Json) := do
     let mut rows := #[]

@@ -1,0 +1,77 @@
+# Certifies modules of other ANRGUSC repositories at fixed commits. Nothing is written to them.
+name: Pilots
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/pilots.yml, action.yml, "src/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pilots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  certify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repository: ANRGUSC/rv2lean
+            ref: 674022be51a0ec34b43f199c234813b130b8546e
+            directory: .
+            prepare: lake build RV2Lean
+            modules: >-
+              RV2Lean.Core RV2Lean.Flow RV2Lean.Layout RV2Lean.Total RV2Lean.Rules RV2Lean.Stride
+              RV2Lean.Counted RV2Lean.Protocol RV2Lean.Wire
+          - repository: ANRGUSC/wasm2lean
+            ref: 0283c5287cc8ce682a72b6ec3811c5e9fca9d93a
+            directory: lean
+            prepare: lake build Wasm2Lean
+            modules: Wasm2Lean.Soundness Wasm2Lean.SoundnessLink Wasm2Lean.MemLemmas Wasm2Lean.Frame
+          - repository: ANRGUSC/stateright-tl
+            ref: a3cb56dd498792c3cecee562d7ee74e99cdd7271
+            directory: verification/lean
+            prepare: lake exe cache get && lake build
+            modules: Proofs.Main Proofs.Sanity
+          # No Lean project here, only fragments. This wraps the self-contained ones in a
+          # project made for the purpose, so the result is about the fragments alone.
+          - repository: ANRGUSC/proof-rosetta
+            ref: 9a2e4dbde8ce0b0147cc4396eb3d6aecb7a18830
+            directory: .
+            prepare: >-
+              cp benchmarks/correspondence/Restart.lean .
+              && (echo 'import Std'; cat build-proof-atlas/scripts/correspondence/Contract.lean) > Contract.lean
+              && echo 'leanprover/lean4:v4.37.1' > lean-toolchain
+              && printf 'name = "fragments"\n[[lean_lib]]\nname = "Fragments"\nroots = ["Restart", "Contract"]\n' > lakefile.toml
+              && lake build Fragments
+            modules: Restart Contract
+    name: ${{ matrix.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: lean-certify
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          path: target
+          persist-credentials: false
+      - uses: ./lean-certify/.github/actions/elan
+      - name: Build
+        working-directory: target/${{ matrix.directory }}
+        run: ${{ matrix.prepare }}
+      - id: name
+        run: echo "artifact=pilot-$(basename "$REPOSITORY")" >> "$GITHUB_OUTPUT"
+        env:
+          REPOSITORY: ${{ matrix.repository }}
+      - uses: ./lean-certify
+        with:
+          working-directory: target/${{ matrix.directory }}
+          checkers: doppio,con-leche,leap
+          modules: ${{ matrix.modules }}
+          mode: required
+          artifact-name: ${{ steps.name.outputs.artifact }}

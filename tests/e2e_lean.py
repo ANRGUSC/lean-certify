@@ -38,6 +38,9 @@ class Demo(unittest.TestCase):
         cls.toolchain = os.environ["DEMO_TOOLCHAIN"]
         (cls.root / "lean-toolchain").write_text(cls.toolchain + "\n")
         cls.minor = int(cls.toolchain.split(":v4.")[1].split(".")[0])
+        if cls.minor >= 38:  # there `native_decide` has to be allowed explicitly
+            f = cls.root / "Unsound.lean"
+            f.write_text(f.read_text().replace("theorem by_compiler", "set_option trustEvalAsAxioms true in\ntheorem by_compiler"))
         subprocess.run(["lake", "build"], cwd=cls.root, check=True)
         tool("doctor", "--project", cls.root, "--install", "exporter")
         cls.bundles = Path(os.environ.get("BUNDLES") or cls.tmp / "bundles")

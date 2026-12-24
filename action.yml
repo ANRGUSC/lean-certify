@@ -39,11 +39,16 @@ outputs:
 runs:
   using: composite
   steps:
+    - id: pins
+      shell: bash
+      env:
+        PINS: ${{ github.action_path }}/src/lean_certify/pins.json
+      run: echo "key=$(sha256sum < "$PINS" | cut -c1-32)" >> "$GITHUB_OUTPUT"
     - name: Restore the pinned checkers
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.cache/lean-certify
-        key: lean-certify-${{ runner.os }}-${{ runner.arch }}-${{ inputs.checkers }}-${{ hashFiles(format('{0}/src/lean_certify/pins.json', github.action_path)) }}
+        key: lean-certify-${{ runner.os }}-${{ runner.arch }}-${{ inputs.checkers }}-${{ steps.pins.outputs.key }}
     - name: Certify
       id: check
       shell: bash

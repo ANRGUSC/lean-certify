@@ -74,6 +74,14 @@ def wanted_from_build(sel: Selection) -> list[dict]:
     return out
 
 
+def article(noun: str) -> str:
+    return ("an " if noun[0] in "aeiou" else "a ") + noun
+
+
+def count(n: int, noun: str) -> str:
+    return f"{n} {noun}{'' if n == 1 else 's'}"
+
+
 def _key(text: str) -> tuple:
     try:
         return parse_name(text)
@@ -95,7 +103,7 @@ def coverage_problem(rows: list[dict], problems: list[dict]) -> str | None:
         return "no theorem was selected"
     for r in rows:
         if r["in_export"] != "theorem":
-            what = "is missing from the export" if r["in_export"] == "missing" else f"is in the export as a(n) {r['in_export']}, not as a theorem"
+            what = "is missing from the export" if r["in_export"] == "missing" else f"is in the export as {article(r['in_export'])}, not as a theorem"
             return f"{r['name']} {what}"
     for r in rows:
         if r["statement_match"] == "MISMATCH":
@@ -115,14 +123,14 @@ def outcome(result: dict) -> dict:
         reasons.append("There is no export.")
     absent = [r for r in rows if r["in_export"] != "theorem"]
     if absent:
-        reasons.append(f"{len(absent)} of {len(rows)} requested theorems are not in the export as theorems.")
+        reasons.append(f"{len(absent)} of {count(len(rows), 'requested theorem')} not in the export as a theorem.")
     unmatched = [r for r in rows if r["in_export"] == "theorem" and r["statement_match"] != "MATCH"]
     if unmatched:
-        reasons.append(f"{len(unmatched)} statements were not confirmed against a build, first {unmatched[0]['name']}.")
+        reasons.append(f"{count(len(unmatched), 'statement')} not confirmed against a build, first {unmatched[0]['name']}.")
     bad = [r for r in rows if r["in_export"] == "theorem" and not r["policy_compliant"]]
     if bad:
         names = sorted({a["name"] for r in bad for a in r["axioms"] if not a["allowed"]})
-        reasons.append(f"{len(bad)} theorems use axioms outside the policy: {', '.join(names[:5])}{' ...' if len(names) > 5 else ''}.")
+        reasons.append(f"{count(len(bad), 'theorem')} using axioms outside the policy: {', '.join(names[:5])}{' ...' if len(names) > 5 else ''}.")
     if not runs:
         reasons.append("No checker was requested.")
     for r in runs:

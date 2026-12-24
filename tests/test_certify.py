@@ -50,7 +50,7 @@ class Honesty(FakeProject):
         self.checker("doppio")
         self.exports(good_as="axiom")
         self.assertEqual(self.check(), 1)
-        self.assertIn("as a(n) axiom", self.text)
+        self.assertIn("as an axiom", self.text)
 
     def test_definition_under_the_statement_differs(self):
         self.checker("doppio")

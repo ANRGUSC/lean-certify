@@ -40,7 +40,7 @@ def markdown(result: dict) -> str:
         out += ["", f"The accepting checkers share one lineage ({lineages[0]}), so they are not independent of each other."]
     ok = sum(r["policy_compliant"] for r in rows)
     matched = sum(r["statement_match"] == "MATCH" for r in rows)
-    out += ["", f"{len(rows)} theorems requested; {matched} statements match the build; {ok} within the axiom policy "
+    out += ["", f"Theorems requested: {len(rows)}. Statements that match the build: {matched}. Within the axiom policy: {ok} "
                 f"({', '.join(result['axiom_policy']['standard'] + result['axiom_policy']['also_allowed'])}).", ""]
     if rows:
         order = sorted(rows, key=lambda r: (r["policy_compliant"] and r["statement_match"] == "MATCH"))
