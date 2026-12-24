@@ -27,7 +27,7 @@ They are collected from the export, through every definition and proof. A checke
 | At least one accepting checker | A theorem is wrongly certified only if every requested checker is wrong about it. Doppio and con-leche share a design, so one error can affect both. Compare `checker_lineages`. |
 | Doppio's proof | It covers the exact binary whose SHA-256 is pinned here, relative to con-leche. Its README lists its assumptions. |
 | The builds of con-leche and leap | They are built from a fixed commit on your computer or runner. The receipt records the SHA-256 of what was built. That is not a comparison with a published binary. |
-| The probe and the auditor in this repository | They decide which theorem was checked and on which axioms. They are tested, not proved. The probe runs in Lean and trusts the `.olean` files. |
+| The probe and the auditor in this repository | They decide which theorem was checked and on which axioms. They are tested, not proved. The probe runs in Lean and trusts the `.olean` files. It also runs the project's own initializers to load notation, so a hostile project could tamper with it. Certify code that you would be willing to build. |
 | Lean's elaborator | It turned your source into the statement. Read the statement in `result.json`; pretty-printing can hide details, and very long ones are shortened. |
 | Hardware, Linux and the GitHub runner and its cache | They ran all of it. |
 

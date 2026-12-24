@@ -1,10 +1,12 @@
 # Ready to apply: copy to .github/workflows/certify.yml in ANRGUSC/stateright-tl.
 # Advisory: it reports the verdict in the job summary and never fails because of it.
-name: Independent certification
+name: lean-certify
 on:
   schedule:
     - cron: "17 4 * * 3"
   workflow_dispatch:
+  pull_request: # only when this file changes
+    paths: [.github/workflows/certify.yml]
 permissions:
   contents: read
 concurrency:
