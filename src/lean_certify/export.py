@@ -382,6 +382,8 @@ def show(name: tuple) -> str:
 
 def parse_name(text: str) -> tuple:
     parts, i = [], 0
+    if text.endswith("."):
+        raise ValueError(f"not a Lean name: {text}")
     while i < len(text):
         if text[i] == "«":
             j = text.find("»", i)
