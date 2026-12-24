@@ -82,8 +82,11 @@ def _tool_version(cmd, cwd) -> str:
 
 
 def _build(source, commit, command, build_dir, product, home: Path, version_cmd, toolchain=None):
-    with tempfile.TemporaryDirectory(prefix="lean-certify-") as t:
-        tree = Path(t)
+    # Compilers write the path into the program. A path that does not vary gives builds that can be compared.
+    tree = cache_root() / f"build-{home.name}"
+    shutil.rmtree(tree, ignore_errors=True)
+    tree.mkdir(parents=True)
+    try:
         _fetch(source, commit, tree)
         env = dict(os.environ)
         env.pop("RUSTFLAGS", None)
@@ -93,6 +96,8 @@ def _build(source, commit, command, build_dir, product, home: Path, version_cmd,
         _place(tree / product, home, {
             "source": source, "commit": commit, "build": command,
             "built_with": _tool_version(version_cmd, tree / build_dir)})
+    finally:
+        shutil.rmtree(tree, ignore_errors=True)
 
 
 def checker_home(name: str) -> Path:

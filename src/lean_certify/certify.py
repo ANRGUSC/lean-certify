@@ -170,6 +170,7 @@ def run_checks(names, export: Export | None, export_file: Path | None, blocked: 
 def new_result(*, mode: str, project_facts: dict, export: Export | None, export_facts: dict, rows, allowed,
                declared_axioms, auxiliary: int, runs, reproduce: list[str], elaborated: bool) -> dict:
     meta = export.meta if export else {}
+    export_facts["exporter"]["version"] = meta.get("exporter", {}).get("version")
     result = {
         "schema_version": SCHEMA_VERSION,
         "tool": {"name": "lean-certify", "version": __version__},

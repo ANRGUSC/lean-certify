@@ -69,9 +69,29 @@ jobs:
         env:
           REPOSITORY: ${{ matrix.repository }}
       - uses: ./lean-certify
+        id: certify
         with:
           working-directory: target/${{ matrix.directory }}
           checkers: doppio,con-leche,leap
           modules: ${{ matrix.modules }}
           mode: required
           artifact-name: ${{ steps.name.outputs.artifact }}
+      - name: Show the evidence and reproduce it without the project
+        if: always() && steps.certify.outputs.bundle != ''
+        env:
+          BUNDLE: ${{ steps.certify.outputs.bundle }}
+          PYTHONPATH: ${{ github.workspace }}/lean-certify/src
+        run: |
+          cd "$RUNNER_TEMP"
+          python3 -m lean_certify report "$BUNDLE"
+          python3 - <<'END'
+          import collections, json, os
+          r = json.load(open(os.environ["BUNDLE"] + "/result.json"))
+          print(json.dumps({k: r[k] for k in ("outcome", "source", "toolchain", "export", "checkers", "levels", "declared_axioms", "reproduce")}, indent=1))
+          for axioms, n in collections.Counter(tuple(a["name"] for a in t["axioms"]) for t in r["theorems"]).items():
+              print(n, "theorems use", ", ".join(axioms) or "no axioms")
+          for t in r["theorems"][:: max(1, len(r["theorems"]) // 8)]:
+              print(t["name"], ":", t["statement"][:400])
+          END
+          if grep -rlE "/home/|$RUNNER_TEMP" --include='*.json' --include='*.txt' --include='*.md' "$BUNDLE"; then echo "a local path is in the evidence"; exit 1; fi
+          python3 -m lean_certify reproduce "$BUNDLE"

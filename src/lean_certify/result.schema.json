@@ -212,7 +212,8 @@
      "required": [
       "name",
       "origin",
-      "commit"
+      "commit",
+      "version"
      ],
      "properties": {
       "name": {
@@ -228,6 +229,12 @@
        ]
       },
       "commit": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "version": {
        "type": [
         "string",
         "null"

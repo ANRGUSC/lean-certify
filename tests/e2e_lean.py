@@ -48,6 +48,7 @@ class Demo(unittest.TestCase):
 
     def check(self, name, *args):
         bundle = self.bundles / name
+        args = (*(() if "--timeout" in args else ("--timeout", "120")), *args)
         status, text = tool("check", "--project", self.root, "--out", bundle, *args)
         result = json.loads((bundle / "result.json").read_text()) if (bundle / "result.json").exists() else None
         return status, text, result
@@ -95,6 +96,10 @@ class Demo(unittest.TestCase):
         else:
             self.assertEqual((status, self.verdicts(r)), (0, {"leap": "ACCEPTED"}))
             self.assertEqual(r["outcome"]["checker_lineages"], ["leap"])
+
+    def test_leap_by_theorem(self):
+        for t in ("two", "add_swap", "reverse_twice", "mask", "greeting", "choice_free", "Range.lo_add_width", "Tree.size_mirror", "Tree.mirror_mirror"):
+            self.check("leap-each", f"Demo.{t}", "--checker", "leap", "--timeout", "30")
 
     def test_one_theorem_by_name(self):
         status, _, r = self.check("one", "Demo.Tree.mirror_mirror")
