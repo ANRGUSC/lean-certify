@@ -27,7 +27,13 @@ jobs:
       - uses: ./.github/actions/arena
       - name: Build
         run: |
+          case ${{ matrix.checker }} in
+            leap-kernel) rustup component add llvm-tools ;;
+            con-agua) sudo apt-get update -qq && sudo apt-get install -y -qq clang-19 >/dev/null; export CC=clang-19 ;;
+          esac
           cd "$RUNNER_TEMP/arena"
+          # The program is built on one runner and used on others, whose processors differ.
+          sed -i 's|cd kernel && ./build.sh|cd kernel \&\& sed -i s/target-cpu=native/target-cpu=x86-64-v3/ build.sh \&\& ./build.sh|' checkers/leap-kernel.yaml
           python3 lka.py build-checker ${{ matrix.checker }}
       - name: Pack what a run needs
         run: |
