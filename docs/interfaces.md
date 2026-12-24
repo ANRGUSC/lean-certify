@@ -24,7 +24,7 @@ Doppio exit statuses: 0 `ACCEPTED`, 1 `REJECTED`, 2 `DECLINED`, 3 `RESOURCE_LIMI
 
 ## Rules that keep a verdict honest
 
-1. An accepted export says nothing about a theorem that is missing from it. `leanexport` can exit 0 after failing to find a module, and Doppio accepts the nearly empty file. Before running a checker, confirm that every requested theorem is in the export and compare its statement with the one in the build.
+1. An accepted export says nothing about a theorem that is missing from it. `leanexport` exits 0 after failing to find a requested theorem name, and Doppio accepts the nearly empty file. Before running a checker, confirm that every requested theorem is in the export and compare its statement with the one in the build.
 2. Report axioms separately from the verdict. The standard set is `propext`, `Classical.choice` and `Quot.sound`. `sorryAx`, native computation and project axioms are always listed by name.
 3. A required check fails on every verdict except `ACCEPTED`.
 4. Never replace a requested checker with another one.
