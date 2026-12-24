@@ -1,0 +1,68 @@
+name: lean-certify
+description: Certify the theorems of a built Lean 4 project with independent proof checkers.
+author: ANRGUSC
+inputs:
+  working-directory:
+    description: Directory of the Lean project. Run `lake build` there before this action.
+    default: .
+  checkers:
+    description: Comma-separated list of doppio, con-leche and leap. con-leche and leap are built once and cached.
+    default: doppio
+  theorems:
+    description: Full theorem names, separated by whitespace or commas. Empty means every theorem of the modules or the project.
+    default: ""
+  modules:
+    description: Module names, separated by whitespace or commas.
+    default: ""
+  axiom-policy:
+    description: "`standard`, or `standard` and further axiom names, separated by commas. The result is conditional on the further ones."
+    default: standard
+  mode:
+    description: "`required` fails the job unless everything is certified. `advisory` reports the same verdict and does not fail the job."
+    default: required
+  timeout:
+    description: Seconds for each checker.
+    default: "1800"
+  memory-gib:
+    description: Resident memory for each checker. Empty means 90% of the runner's.
+    default: ""
+  artifact-name:
+    description: Name of the uploaded evidence bundle. Empty uploads nothing.
+    default: lean-certify
+outputs:
+  certified:
+    description: "`true` only if every requested theorem was certified."
+    value: ${{ steps.check.outputs.certified }}
+  bundle:
+    description: Path of the evidence bundle.
+    value: ${{ steps.check.outputs.bundle }}
+runs:
+  using: composite
+  steps:
+    - name: Restore the pinned checkers
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/lean-certify
+        key: lean-certify-${{ runner.os }}-${{ runner.arch }}-${{ inputs.checkers }}-${{ hashFiles(format('{0}/src/lean_certify/pins.json', github.action_path)) }}
+    - name: Certify
+      id: check
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        LEAN_CERTIFY_HOME: ""
+        IN_DIRECTORY: ${{ inputs.working-directory }}
+        IN_CHECKERS: ${{ inputs.checkers }}
+        IN_THEOREMS: ${{ inputs.theorems }}
+        IN_MODULES: ${{ inputs.modules }}
+        IN_POLICY: ${{ inputs.axiom-policy }}
+        IN_MODE: ${{ inputs.mode }}
+        IN_TIMEOUT: ${{ inputs.timeout }}
+        IN_MEMORY: ${{ inputs.memory-gib }}
+      run: python3 -m lean_certify.action
+    - name: Upload the evidence
+      if: always() && inputs.artifact-name != '' && steps.check.outputs.bundle != ''
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.check.outputs.bundle }}
+        if-no-files-found: error

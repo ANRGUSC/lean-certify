@@ -1,0 +1,573 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/ANRGUSC/lean-certify/blob/main/src/lean_certify/result.schema.json",
+ "title": "lean-certify result",
+ "$comment": "Version 1.0.0. A change that removes or redefines a field raises the first number.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "schema_version",
+  "tool",
+  "created_utc",
+  "mode",
+  "outcome",
+  "source",
+  "toolchain",
+  "export",
+  "axiom_policy",
+  "theorems",
+  "auxiliary_theorems",
+  "declared_axioms",
+  "checkers",
+  "levels",
+  "not_assessed",
+  "reproduce"
+ ],
+ "properties": {
+  "schema_version": {
+   "type": "string",
+   "pattern": "^1\\."
+  },
+  "tool": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "version"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    }
+   }
+  },
+  "created_utc": {
+   "type": "string"
+  },
+  "mode": {
+   "type": "string",
+   "enum": [
+    "required",
+    "advisory"
+   ]
+  },
+  "outcome": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "certified",
+    "disagreement",
+    "reasons",
+    "conditional_on",
+    "checker_lineages"
+   ],
+   "properties": {
+    "certified": {
+     "type": "boolean"
+    },
+    "disagreement": {
+     "type": "boolean"
+    },
+    "reasons": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "conditional_on": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "checker_lineages": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "source": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "url",
+    "commit",
+    "dirty",
+    "directory"
+   ],
+   "properties": {
+    "url": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "commit": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "dirty": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "directory": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "toolchain": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "lean_toolchain",
+    "lean_version"
+   ],
+   "properties": {
+    "lean_toolchain": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "lean_version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "export": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sha256",
+    "size_bytes",
+    "format_version",
+    "declarations",
+    "lean_version",
+    "problem",
+    "modules",
+    "exporter"
+   ],
+   "properties": {
+    "sha256": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "size_bytes": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "format_version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "declarations": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "lean_version": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "problem": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "modules": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "exporter": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "name",
+      "origin",
+      "commit"
+     ],
+     "properties": {
+      "name": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "origin": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "commit": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "axiom_policy": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "standard",
+    "also_allowed"
+   ],
+   "properties": {
+    "standard": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "also_allowed": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "theorems": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/theorem"
+   }
+  },
+  "auxiliary_theorems": {
+   "type": "integer"
+  },
+  "declared_axioms": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "class"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "class": {
+      "type": "string",
+      "enum": [
+       "standard",
+       "sorry",
+       "native",
+       "project"
+      ]
+     }
+    }
+   }
+  },
+  "checkers": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/checker"
+   }
+  },
+  "levels": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "built_by_lean",
+    "exported",
+    "accepted_by_every_checker",
+    "axiom_policy_met",
+    "implementation_correspondence",
+    "end_to_end_guarantee"
+   ],
+   "properties": {
+    "built_by_lean": {
+     "type": "boolean"
+    },
+    "exported": {
+     "type": "boolean"
+    },
+    "accepted_by_every_checker": {
+     "type": "boolean"
+    },
+    "axiom_policy_met": {
+     "type": "boolean"
+    },
+    "implementation_correspondence": {
+     "type": "string"
+    },
+    "end_to_end_guarantee": {
+     "type": "string"
+    }
+   }
+  },
+  "not_assessed": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "reproduce": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "$defs": {
+  "theorem": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "module",
+    "statement",
+    "in_export",
+    "statement_digest",
+    "statement_match",
+    "axioms",
+    "policy_compliant"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "module": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "statement": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "in_export": {
+     "type": "string",
+     "enum": [
+      "theorem",
+      "missing",
+      "definition",
+      "opaque constant",
+      "axiom",
+      "quotient primitive",
+      "inductive type"
+     ]
+    },
+    "statement_digest": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[0-9a-f]{40}$"
+    },
+    "statement_match": {
+     "type": "string",
+     "enum": [
+      "MATCH",
+      "MISMATCH",
+      "NOT_COMPARED"
+     ]
+    },
+    "axioms": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "class",
+       "allowed"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "class": {
+        "type": "string",
+        "enum": [
+         "standard",
+         "sorry",
+         "native",
+         "project"
+        ]
+       },
+       "allowed": {
+        "type": "boolean"
+       }
+      }
+     }
+    },
+    "policy_compliant": {
+     "type": "boolean"
+    }
+   }
+  },
+  "checker": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "name",
+    "lineage",
+    "source",
+    "commit",
+    "sha256",
+    "built_with",
+    "verdict",
+    "diagnostic",
+    "command",
+    "exit_status",
+    "signal",
+    "wall_seconds",
+    "cpu_seconds",
+    "peak_rss_bytes",
+    "limits",
+    "stdout",
+    "stderr"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "lineage": {
+     "type": "string"
+    },
+    "source": {
+     "type": "string"
+    },
+    "commit": {
+     "type": "string"
+    },
+    "sha256": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "built_with": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "verdict": {
+     "type": "string",
+     "enum": [
+      "ACCEPTED",
+      "REJECTED",
+      "DECLINED",
+      "UNSUPPORTED",
+      "EXPORT_FAILED",
+      "TIMEOUT",
+      "RESOURCE_LIMIT",
+      "CHECKER_ERROR",
+      "NOT_RUN"
+     ]
+    },
+    "diagnostic": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "command": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "exit_status": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "signal": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "wall_seconds": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "cpu_seconds": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "peak_rss_bytes": {
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "limits": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "wall_seconds",
+      "resident_bytes"
+     ],
+     "properties": {
+      "wall_seconds": {
+       "type": "number"
+      },
+      "resident_bytes": {
+       "type": "integer"
+      }
+     }
+    },
+    "stdout": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "stderr": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  }
+ }
+}

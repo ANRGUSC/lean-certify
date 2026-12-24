@@ -1,0 +1,9 @@
+name = "demo"
+defaultTargets = ["Demo", "Unsound"]
+
+[[lean_lib]]
+name = "Demo"
+
+# Negative controls. `lean-certify` must refuse every one of them.
+[[lean_lib]]
+name = "Unsound"
