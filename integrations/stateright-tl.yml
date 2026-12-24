@@ -1,6 +1,5 @@
 # Ready to apply: copy to .github/workflows/certify.yml in ANRGUSC/stateright-tl.
 # Advisory: it reports the verdict in the job summary and never fails because of it.
-# Replace LEAN_CERTIFY_COMMIT with a full commit of ANRGUSC/lean-certify.
 name: Independent certification
 on:
   schedule:
@@ -29,7 +28,7 @@ jobs:
       - name: Build
         working-directory: verification/lean
         run: lake exe cache get && lake build
-      - uses: ANRGUSC/lean-certify@LEAN_CERTIFY_COMMIT
+      - uses: ANRGUSC/lean-certify@2d8b37920132baefa6ae1ddcdae195d5d1f185e9
         with:
           working-directory: verification/lean
           checkers: doppio,con-leche,leap

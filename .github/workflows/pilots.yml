@@ -95,3 +95,37 @@ jobs:
           END
           if grep -rlE "/home/|$RUNNER_TEMP" --include='*.json' --include='*.txt' --include='*.md' "$BUNDLE"; then echo "a local path is in the evidence"; exit 1; fi
           python3 -m lean_certify reproduce "$BUNDLE"
+
+  # The way another repository uses it: the action by commit, as in integrations/, and pip from the repository.
+  published:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ANRGUSC/rv2lean
+          ref: 674022be51a0ec34b43f199c234813b130b8546e
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/elan.tar.gz" https://github.com/leanprover/elan/releases/download/v4.5.0/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4  $RUNNER_TEMP/elan.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake build RV2Lean
+      - uses: ANRGUSC/lean-certify@2d8b37920132baefa6ae1ddcdae195d5d1f185e9
+        with:
+          modules: RV2Lean.Core RV2Lean.Flow
+          mode: advisory
+          artifact-name: pilot-published
+      - name: The README's commands on a clean installation
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv" && . "$RUNNER_TEMP/venv/bin/activate"
+          pip install --quiet git+https://github.com/ANRGUSC/lean-certify@2d8b37920132baefa6ae1ddcdae195d5d1f185e9
+          export LEAN_CERTIFY_HOME="$RUNNER_TEMP/clean"
+          lean-certify doctor --install doppio
+          lean-certify check RV2Lean.Flow.invariant RV2Lean.specialize
+          lean-certify audit --module RV2Lean.Core
+          lean-certify reproduce .lake/lean-certify
+          test -z "$(git status --porcelain)"
