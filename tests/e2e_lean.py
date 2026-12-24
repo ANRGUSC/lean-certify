@@ -101,6 +101,15 @@ class Demo(unittest.TestCase):
         self.assertEqual((status, [t["name"] for t in r["theorems"]]), (0, ["Demo.Tree.mirror_mirror"]))
         self.assertEqual(r["export"]["modules"], ["Demo.Tree"])
 
+    def test_module_system(self):
+        status, _, r = self.check("sealed", "--module", "Demo.Sealed")
+        names = [t["name"] for t in r["theorems"]]
+        self.assertEqual(status, 0)
+        self.assertIn("Demo.self_add_even", names)
+        self.assertTrue(any(n.startswith("_private.") and n.endswith("twice_even") for n in names), names)
+        status, _, r = self.check("sealed-one", "Demo.self_add_even")
+        self.assertEqual((status, r["export"]["modules"]), (0, ["Demo.Sealed"]))
+
     # ---- what must fail
 
     def test_whole_project_with_unsound_parts(self):

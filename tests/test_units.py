@@ -97,7 +97,7 @@ class Action(FakeProject):
         with mock.patch.dict(os.environ, env), mock.patch("lean_certify.checkers.install", side_effect=certify.SetupError("offline")):
             import contextlib, io
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                return action.main()
+                return action.main("install") or action.main("check")
 
     def test_modes(self):
         self.checker("doppio")

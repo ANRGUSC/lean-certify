@@ -22,29 +22,30 @@ def emit(variable: str, text: str):
             f.write(text + "\n")
 
 
-def main() -> int:
-    mode = os.environ.get("IN_MODE", "required")
-    if mode not in ("required", "advisory"):
-        print(f"lean-certify: mode is `required` or `advisory`, not {mode!r}", file=sys.stderr)
-        return 2
-    policy = words("IN_POLICY")
-    if policy[:1] != ["standard"]:
-        print("lean-certify: axiom-policy begins with `standard`", file=sys.stderr)
-        return 2
-    try:
-        names = checkers.resolve(words("IN_CHECKERS"))
-    except SetupError as e:
-        print(f"lean-certify: {e}", file=sys.stderr)
-        return 2
+def requested() -> tuple[list[str], Path]:
+    names = checkers.resolve(words("IN_CHECKERS"))
     if not names:
-        print("lean-certify: name at least one checker", file=sys.stderr)
-        return 2
-    root = Path(os.environ.get("IN_DIRECTORY") or ".").absolute()
-    # A checker that cannot be installed is reported by `check` as NOT_RUN.
-    for n in names:
-        cli.main(["doctor", "--project", str(root), "--install", n])
-    if (root / "lean-toolchain").exists():
-        cli.main(["doctor", "--project", str(root), "--install", "exporter"])
+        raise SetupError("name at least one checker")
+    return names, Path(os.environ.get("IN_DIRECTORY") or ".").absolute()
+
+
+def install() -> int:
+    """A checker that cannot be installed is reported by `check` as NOT_RUN, so this goes on."""
+    names, root = requested()
+    failed = [n for n in names if cli.main(["doctor", "--project", str(root), "--install", n]) == 2]
+    if cli.main(["doctor", "--project", str(root), "--install", "exporter"]) == 2:
+        failed.append("exporter")
+    emit("GITHUB_OUTPUT", f"complete={str(not failed).lower()}")
+    return 0
+
+
+def check() -> int:
+    names, root = requested()
+    mode, policy = os.environ.get("IN_MODE", "required"), words("IN_POLICY")
+    if mode not in ("required", "advisory"):
+        raise SetupError(f"mode is `required` or `advisory`, not {mode!r}")
+    if policy[:1] != ["standard"]:
+        raise SetupError("axiom-policy begins with `standard`")
     bundle = Path(os.environ.get("RUNNER_TEMP") or root / ".lake") / "lean-certify-bundle"
     argv = ["check", "--project", str(root), "--out", str(bundle), "--timeout", os.environ.get("IN_TIMEOUT") or "1800"]
     if os.environ.get("IN_MEMORY"):
@@ -65,5 +66,13 @@ def main() -> int:
     return status
 
 
+def main(step: str) -> int:
+    try:
+        return {"install": install, "check": check}[step]()
+    except SetupError as e:
+        print(f"lean-certify: {e}", file=sys.stderr)
+        return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1]))

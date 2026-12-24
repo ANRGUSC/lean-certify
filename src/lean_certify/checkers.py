@@ -106,8 +106,11 @@ def install(name: str):
         with tempfile.TemporaryDirectory(prefix="lean-certify-") as t:
             target = Path(t) / "download"
             print(f"+ download {pin['download']}", flush=True)
-            with urllib.request.urlopen(pin["download"], timeout=120) as r, open(target, "wb") as f:
-                shutil.copyfileobj(r, f)
+            try:
+                with urllib.request.urlopen(pin["download"], timeout=120) as r, open(target, "wb") as f:
+                    shutil.copyfileobj(r, f)
+            except OSError as e:
+                raise SetupError(f"The download of {name} failed: {e}") from None
             got = sha256_file(target)
             if got != pin["sha256"]:
                 raise SetupError(f"The download of {name} has SHA-256 {got}, not the pinned {pin['sha256']}.")
