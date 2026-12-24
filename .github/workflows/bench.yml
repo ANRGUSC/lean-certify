@@ -1,0 +1,163 @@
+# Correctness on the Lean Kernel Arena's tests, then coverage and speed on ANRGUSC modules.
+# Nothing is written to other repositories. Results are printed as base64 so that they can be committed.
+name: Bench
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/bench.yml, benchmarks/bench.py, benchmarks/*.json, benchmarks/nanoda.yaml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checkers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        checker: [doppio, con-leche, con-ron, con-agua, con-panqueque, leap-kernel, nanoda, bee-lean, official]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/elan
+      - uses: ./.github/actions/arena
+      - name: Build
+        run: |
+          cd "$RUNNER_TEMP/arena"
+          python3 lka.py build-checker ${{ matrix.checker }}
+      - name: Pack what a run needs
+        run: |
+          python3 - <<'P'
+          import json, os, subprocess
+          name = "${{ matrix.checker }}"
+          root = os.environ["RUNNER_TEMP"] + "/arena/_build/checkers"
+          base = f"{root}/{name}/src" if os.path.isdir(f"{root}/{name}/src") else f"{root}/{name}"
+          keep = [k for k in json.load(open("benchmarks/checkers.json"))["checkers"][name]["keep"] if os.path.exists(f"{base}/{k}")]
+          assert keep, "nothing was built"
+          rel = os.path.relpath(base, root)
+          subprocess.run(["tar", "-C", root, "--exclude=.git", "--exclude=deps", "--exclude=incremental", "--exclude=.lake",
+                          "-czf", "checker.tgz"] + [f"{rel}/{k}" for k in keep], check=True)
+          P
+          ls -la checker.tgz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checker-${{ matrix.checker }}
+          path: checker.tgz
+          retention-days: 7
+
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/elan
+      - uses: ./.github/actions/arena
+      - name: Build the Arena's small tests
+        run: |
+          cd "$RUNNER_TEMP/arena"
+          python3 lka.py build-test 'bugs/*' 'corner-cases/*' 'other/*' 'perf/*' 'bad-prelude/*' tutorial renovation init-prelude | tail -40
+          tar -czf "$GITHUB_WORKSPACE/tests.tgz" _build/tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arena-tests
+          path: tests.tgz
+          retention-days: 7
+
+  conformance:
+    needs: [checkers, tests]
+    if: ${{ !cancelled() && needs.tests.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        checker: [doppio, con-leche, con-ron, con-agua, con-panqueque, leap-kernel, nanoda, bee-lean, official]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/elan
+      - uses: ./.github/actions/arena
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: arena-tests
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: checker-${{ matrix.checker }}
+      - name: Run
+        run: |
+          A="$RUNNER_TEMP/arena"
+          mkdir -p "$A/_build/checkers"
+          tar -C "$A" -xzf tests.tgz && tar -C "$A/_build/checkers" -xzf checker.tgz
+          (cd "$A" && python3 lka.py run --checker ${{ matrix.checker }} | tail -30)
+          python3 benchmarks/bench.py arena ${{ matrix.checker }} "$A" out.json
+          benchmarks/show.sh conformance-${{ matrix.checker }} out.json
+
+  projects:
+    needs: checkers
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [rv2lean, wasm2lean, stateright-tl, verilog2lean, python-lean, arm2lean, cortexm2lean, antt2lean, proof-rosetta]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/elan
+      - uses: ./.github/actions/arena
+      - name: Build the project at its own commit and Lean version
+        run: |
+          python3 - <<'P' > "$RUNNER_TEMP/env.sh"
+          import json, shlex
+          p = json.load(open("benchmarks/projects.json"))["${{ matrix.project }}"]
+          for k in ("repository", "commit", "directory", "prepare"):
+              print(f"{k}={shlex.quote(p[k])}")
+          P
+          . "$RUNNER_TEMP/env.sh"
+          T="$RUNNER_TEMP/project"; mkdir "$T"; cd "$T"
+          git init -q . && git fetch -q --depth 1 "https://github.com/$repository" "$commit" && git checkout -q FETCH_HEAD
+          cd "$directory"; s=$(date +%s); eval "$prepare" 2>&1 | tail -15; echo "build took $(( $(date +%s) - s )) s"
+          PYTHONPATH="$GITHUB_WORKSPACE/src" python3 -m lean_certify doctor --project . --install exporter || true
+          echo "TARGET=$PWD" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: checker-*
+          path: got
+      - name: Export and race
+        run: |
+          A="$RUNNER_TEMP/arena"; mkdir -p "$A/_build/checkers"
+          for f in got/*/checker.tgz; do tar -C "$A/_build/checkers" -xzf "$f"; done
+          python3 benchmarks/bench.py project ${{ matrix.project }} "$TARGET" "$A" out.json
+          benchmarks/show.sh project-${{ matrix.project }} out.json
+
+  library:
+    needs: checkers
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/elan
+      - uses: ./.github/actions/arena
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: checker-*
+          path: got
+      - name: Lean's own Init and Std
+        run: |
+          A="$RUNNER_TEMP/arena"; mkdir -p "$A/_build/checkers"
+          for f in got/*/checker.tgz; do tar -C "$A/_build/checkers" -xzf "$f"; done
+          (cd "$A" && python3 lka.py build-test init std | tail -20)
+          python3 benchmarks/bench.py files library "$A" out.json 3 $(find "$A/_build/tests" -name 'init.ndjson' -o -name 'std.ndjson')
+          benchmarks/show.sh library out.json

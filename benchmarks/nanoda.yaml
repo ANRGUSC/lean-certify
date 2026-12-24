@@ -1,0 +1,20 @@
+description: nanoda, a Lean checker in Rust written independently of the official kernel. Added by lean-certify.
+language: rust
+url: https://github.com/ammkrn/nanoda_lib
+ref: master
+rev: 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+threads: 4
+# nanoda reports a type error by panicking (status 101) and other errors with status 1.
+# An export format that it does not read and an axiom outside the standard three are declined.
+build: |
+  cargo build --release --locked
+  cat > run.sh <<'S'
+  c=$(mktemp); e=$(mktemp)
+  printf '{"export_file_path":"%s","use_stdin":false,"permitted_axioms":["propext","Classical.choice","Quot.sound"],"unpermitted_axiom_hard_error":true,"num_threads":4,"stack_size_bytes":1073741824,"nat_extension":true,"string_extension":true,"print_success_message":true}' "$1" > "$c"
+  target/release/nanoda_bin "$c" 2> "$e"; s=$?
+  cat "$e" >&2
+  if [ $s -eq 1 ]; then grep -qiE 'format version|axiom' "$e" && s=2 || s=1; fi
+  [ $s -eq 101 ] && s=1
+  rm -f "$c" "$e"; exit $s
+  S
+run: bash run.sh "$IN"

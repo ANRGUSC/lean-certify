@@ -1,0 +1,75 @@
+{
+ "arena": {
+  "source": "https://github.com/leanprover/lean-kernel-arena",
+  "commit": "933727a80eb6ea4bc733122b8e2f4f34bb61100d"
+ },
+ "note": "Build and run commands are the Arena's own at that commit. `keep` lists the files a run needs. `three` is the meaning of exit status 3.",
+ "checkers": {
+  "doppio": {
+   "lineage": "con-leche",
+   "three": "RESOURCE_LIMIT",
+   "keep": [
+    "checker/bin/doppio"
+   ]
+  },
+  "con-leche": {
+   "lineage": "con-leche",
+   "three": "CHECKER_ERROR",
+   "keep": [
+    ".lake/build/bin/con-leche"
+   ]
+  },
+  "con-ron": {
+   "lineage": "con-leche",
+   "three": "CHECKER_ERROR",
+   "keep": [
+    "target/release/con-ron"
+   ]
+  },
+  "con-agua": {
+   "lineage": "con-leche",
+   "three": "RESOURCE_LIMIT",
+   "keep": [
+    "checker",
+    "pins.bin"
+   ]
+  },
+  "leap-kernel": {
+   "lineage": "leap",
+   "three": "CHECKER_ERROR",
+   "keep": [
+    "kernel/target/release/leap-kernel"
+   ]
+  },
+  "nanoda": {
+   "lineage": "nanoda",
+   "three": "CHECKER_ERROR",
+   "keep": [
+    "target/release/nanoda_bin",
+    "run.sh"
+   ]
+  },
+  "bee-lean": {
+   "lineage": "bee-lean",
+   "three": "CHECKER_ERROR",
+   "keep": [
+    "."
+   ]
+  },
+  "con-panqueque": {
+   "lineage": "con-leche",
+   "three": "CHECKER_ERROR",
+   "keep": [
+    "."
+   ]
+  },
+  "official": {
+   "lineage": "lean4",
+   "three": "CHECKER_ERROR",
+   "keep": [
+    "."
+   ],
+   "only": "arena"
+  }
+ }
+}

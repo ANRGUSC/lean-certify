@@ -1,0 +1,13 @@
+name: Fetch the Lean Kernel Arena
+description: The commit that benchmarks/checkers.json names, with nanoda added, in $RUNNER_TEMP/arena.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        pip install --quiet --break-system-packages 'jinja2>=3.1.6' 'jsonschema>=4.26.0' 'markdown>=3.10' 'pyyaml>=6.0.3'
+        C=$(python3 -c "import json; print(json.load(open('benchmarks/checkers.json'))['arena']['commit'])")
+        mkdir "$RUNNER_TEMP/arena"; cd "$RUNNER_TEMP/arena"
+        git init -q . && git fetch -q --depth 1 https://github.com/leanprover/lean-kernel-arena "$C" && git checkout -q FETCH_HEAD
+        test "$(git rev-parse HEAD)" = "$C"
+        cp "$GITHUB_WORKSPACE/benchmarks/nanoda.yaml" checkers/nanoda.yaml
