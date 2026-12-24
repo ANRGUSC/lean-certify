@@ -148,6 +148,27 @@ def pretty (env : Environment) (e : Expr) : IO String := do
     pure (f.pretty 100)
   catch _ => pure (toString e)
 
+/-- Pieces of other declarations, such as `f.match_1`, `f._proof_2` and `f.match_1.congr_eq_3`. They are
+not selected. A theorem that uses one brings it into the export. -/
+def isAuxiliary (n : Name) : Bool :=
+  n.isInternalDetail || match n with
+    | .str p _ | .num p _ => isAuxiliary p
+    | .anonymous => false
+
+/-- Theorems that Lean makes by itself for a definition, inductive type or structure. -/
+def isGenerated (env : Environment) (n : Name) : Bool :=
+  match n with
+  | .str p s => env.contains p && ["sizeOf_spec", "inj", "injEq", "hinj", "eq_def", "eq_unfold", "induct", "induct_unfolding",
+      "mutual_induct", "fun_cases", "fun_cases_unfolding", "brecOn", "recOn", "casesOn", "noConfusion", "congr_simp"].contains s
+  | _ => false
+
+/-- The environment with the project's notation if that can be loaded. Only `pretty` needs it. -/
+unsafe def load (mods : Array Import) : IO Environment := do
+  try
+    enableInitializersExecution
+    importModules (loadExts := true) mods {}
+  catch _ => importModules mods {}
+
 def strings (j : Json) (k : String) : IO (Array String) :=
   IO.ofExcept <| do (← j.getObjVal? k) |> fromJson? (α := Array String)
 
@@ -169,9 +190,9 @@ def locate (req : Json) : IO Json := do
       ("theorems", toJson thms), ("declares", .arr (found.map fun n => Json.str n.toString))]
   return Json.mkObj [("modules", .arr rows)]
 
-def describe (req : Json) (out : IO.FS.Handle) : IO Json := do
+unsafe def describe (req : Json) (out : IO.FS.Handle) : IO Json := do
   let modNames ← (← strings req "modules").mapM parseName
-  let env ← importModules (modNames.map fun m => { module := m }) {}
+  let env ← load (modNames.map fun m => { module := m })
   let names ← strings req "theorems"
   let mut chosen : Array Name := #[]
   let mut problems := #[]
@@ -184,7 +205,7 @@ def describe (req : Json) (out : IO.FS.Handle) : IO Json := do
         match env.find? c with
         | some (.axiomInfo _) => axioms := axioms.push (Json.str c.toString)
         | some (.thmInfo _) =>
-          if ((privateToUserName? c).getD c).isInternalDetail then auxiliary := auxiliary + 1
+          if isAuxiliary ((privateToUserName? c).getD c) then auxiliary := auxiliary + 1
           else chosen := chosen.push c
         | _ => pure ()
   else
@@ -203,13 +224,14 @@ def describe (req : Json) (out : IO.FS.Handle) : IO Json := do
       let mod := (env.getModuleIdxFor? n).bind fun (i : ModuleIdx) => env.header.moduleNames[i.toNat]?
       rows := rows.push <| Json.mkObj [("name", Json.str text), ("id", toJson (← nameId n)),
         ("exportable", Json.bool (Syntax.decodeNameLit ("`" ++ text) == some n)),
-        ("module", Json.str ((mod.getD .anonymous).toString)), ("statement", Json.str (← pretty env c.type))]
+        ("module", Json.str ((mod.getD .anonymous).toString)), ("statement", Json.str (← pretty env c.type)),
+        ("generated", Json.bool (isGenerated env n))]
     return rows
   let (rows, _) ← (run.run { env, out }).run {}
   return Json.mkObj [("theorems", .arr rows), ("problems", .arr problems),
     ("auxiliary_theorems", toJson auxiliary), ("declared_axioms", .arr axioms)]
 
-def main (args : List String) : IO Unit := do
+unsafe def main (args : List String) : IO Unit := do
   let [reqFile, outFile] := args | throw <| IO.userError "usage: Probe REQUEST OUTPUT"
   initSearchPath (← findSysroot)
   let req ← IO.ofExcept (Json.parse (← IO.FS.readFile reqFile))

@@ -208,7 +208,7 @@ def cmd_reproduce(args) -> int:
     with tempfile.TemporaryDirectory(prefix="lean-certify-") as t:
         export_file = Path(t) / "export.ndjson"
         export = certify.unpack_export(args.bundle, old, export_file)
-        wanted = [{"key": certify._key(r["name"]), "name": r["name"], "module": r["module"], "statement": r["statement"],
+        wanted = [{"key": certify._key(r["name"]), "name": r["name"], "module": r["module"], "statement": r["statement"], "generated": r["generated"],
                    "digest": r["statement_digest"] if r["statement_match"] == "MATCH" else None} for r in old["theorems"]]
         rows = certify.judge_theorems(export, wanted, allowed)
         problem = old["export"]["problem"] or certify.coverage_problem(rows, [])

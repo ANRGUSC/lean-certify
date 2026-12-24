@@ -55,7 +55,7 @@ def judge_theorems(export: Export | None, wanted: list[dict], allowed: list[str]
         axioms = [{"name": a, "class": axiom_class(a), "allowed": a in STANDARD_AXIOMS or a in allowed}
                   for a in sorted(d.axioms)] if d is not None else []
         rows.append({
-            "name": w["name"], "module": w["module"], "statement": w["statement"],
+            "name": w["name"], "module": w["module"], "statement": w["statement"], "generated": w.get("generated", False),
             "in_export": kind, "statement_digest": digest, "statement_match": match, "axioms": axioms,
             "policy_compliant": d is not None and d.kind == "thm" and all(a["allowed"] for a in axioms),
         })
@@ -68,7 +68,7 @@ def wanted_from_build(sel: Selection) -> list[dict]:
     for t in sel.theorems:
         d = ref.decls[t["id"]]
         out.append({"key": ref.names[t["id"]], "name": t["name"], "module": t["module"],
-                    "statement": t["statement"], "digest": d.meaning.hex()})
+                    "statement": t["statement"], "digest": d.meaning.hex(), "generated": t["generated"]})
     for p in sel.problems:
         out.append({"key": _key(p["name"]), "name": p["name"], "module": None, "statement": None, "digest": None})
     return out

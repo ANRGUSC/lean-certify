@@ -359,6 +359,7 @@
     "name",
     "module",
     "statement",
+    "generated",
     "in_export",
     "statement_digest",
     "statement_match",
@@ -439,6 +440,10 @@
     },
     "policy_compliant": {
      "type": "boolean"
+    },
+    "generated": {
+     "type": "boolean",
+     "description": "made by Lean for a definition or type, such as `injEq`"
     }
    }
   },

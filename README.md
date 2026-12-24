@@ -64,7 +64,7 @@ Doppio and con-leche share one design, so for a second opinion add `leap`. Each 
 - A certified theorem is proved. Whether its statement says what you meant is for you to judge, and so is whether its definitions match the real system.
 - One export holds all selected theorems. If one of them uses `sorry`, `native_decide` or a project axiom, Doppio and con-leche decline the export as a whole. `lean-certify audit` names those theorems, and you can check the others by name.
 - Lean 4.35.0 and later bring the exporter. For 4.15 to 4.34, run `lean-certify doctor --install exporter`; only the versions in `pins.json` work.
-- leap does not read exports from Lean 4.38 yet. The verdict is then `UNSUPPORTED`.
+- leap documents support for Lean 4.35 to 4.37. It does not read exports from 4.38 (`UNSUPPORTED`), and with 4.34 our example theorem about strings runs into the time limit (`TIMEOUT`).
 - All selected modules are imported together. Modules that define the same name, such as two programs with a `main`, have to be checked in separate runs.
 - The memory limit is sampled, so a program can exceed it for some milliseconds.
 

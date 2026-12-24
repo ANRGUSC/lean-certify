@@ -149,7 +149,7 @@ class FakeProject(unittest.TestCase):
     def build(self, theorems=("A.good",), problems=(), modules=None, declared_axioms=()):
         w = Records(None)
         world(w, proofs=False, theorems=theorems)
-        rows = [{"name": t, "id": w.name(t), "exportable": True, "module": "A", "statement": "Both"} for t in theorems]
+        rows = [{"name": t, "id": w.name(t), "exportable": True, "module": "A", "statement": "Both", "generated": False} for t in theorems]
         w.lines.append({"probe": {"theorems": rows, "problems": list(problems), "auxiliary_theorems": 0,
                                   "declared_axioms": list(declared_axioms), "lean": "4.37.1"}})
         (self.here / "describe.ndjson").write_text(w.text())
