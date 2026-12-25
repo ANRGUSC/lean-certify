@@ -1,0 +1,9 @@
+description: The kernel of leap at the commit that lean-certify pins. It reads export format 3.1. Added by lean-certify.
+language: rust
+url: https://github.com/zksecurity/leap
+ref: main
+rev: e1461fa1312d31aa986ab6a367123a95499ebaff
+threads: 4
+# A plain release build. leap-kernel, the Arena's entry, is built with a profile.
+build: cd kernel && cargo build --release --locked
+run: KERNEL_THREADS=4 kernel/target/release/leap-kernel < "$IN"

@@ -5,7 +5,7 @@ name: Bench
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/bench.yml, benchmarks/bench.py, benchmarks/*.json, benchmarks/nanoda.yaml]
+    paths: [.github/workflows/bench.yml, benchmarks/bench.py, benchmarks/*.json, benchmarks/*.yaml, src/lean_certify/Probe.lean]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        checker: [doppio, con-leche, con-ron, con-agua, leap-kernel, nanoda, bee-lean, official]
+        checker: [doppio, con-leche, con-ron, con-agua, leap-kernel, leap-3.1, nanoda, bee-lean, official]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,7 +46,7 @@ jobs:
           keep = [k for k in json.load(open("benchmarks/checkers.json"))["checkers"][name]["keep"] if os.path.exists(f"{base}/{k}")]
           assert keep, "nothing was built"
           rel = os.path.relpath(base, root)
-          subprocess.run(["tar", "-C", root, "--exclude=.git", "--exclude=deps", "--exclude=incremental", "--exclude=.lake",
+          subprocess.run(["tar", "-C", root, "--exclude=.git", "--exclude=deps", "--exclude=incremental",
                           "-czf", "checker.tgz"] + [f"{rel}/{k}" for k in keep], check=True)
           P
           ls -la checker.tgz
@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        checker: [doppio, con-leche, con-ron, con-agua, leap-kernel, nanoda, bee-lean, official]
+        checker: [doppio, con-leche, con-ron, con-agua, leap-kernel, leap-3.1, nanoda, bee-lean, official]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

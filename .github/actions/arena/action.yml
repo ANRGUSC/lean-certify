@@ -1,5 +1,5 @@
 name: Fetch the Lean Kernel Arena
-description: The commit that benchmarks/checkers.json names, with nanoda added, in $RUNNER_TEMP/arena.
+description: The commit that benchmarks/checkers.json names, with nanoda and leap's main branch added, in $RUNNER_TEMP/arena.
 runs:
   using: composite
   steps:
@@ -10,4 +10,7 @@ runs:
         mkdir "$RUNNER_TEMP/arena"; cd "$RUNNER_TEMP/arena"
         git init -q . && git fetch -q --depth 1 https://github.com/leanprover/lean-kernel-arena "$C" && git checkout -q FETCH_HEAD
         test "$(git rev-parse HEAD)" = "$C"
-        cp "$GITHUB_WORKSPACE/benchmarks/nanoda.yaml" checkers/nanoda.yaml
+        cp "$GITHUB_WORKSPACE/benchmarks/nanoda.yaml" "$GITHUB_WORKSPACE/benchmarks/leap-3.1.yaml" checkers/
+        # GitHub's runners refuse perf, and the Arena would record that refusal as the checker's.
+        mkdir "$RUNNER_TEMP/shim"; printf '#!/bin/sh\nexit 1\n' > "$RUNNER_TEMP/shim/perf"; chmod +x "$RUNNER_TEMP/shim/perf"
+        echo "$RUNNER_TEMP/shim" >> "$GITHUB_PATH"

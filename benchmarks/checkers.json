@@ -70,6 +70,14 @@
     "."
    ],
    "only": "arena"
+  },
+  "leap-3.1": {
+   "lineage": "leap",
+   "three": "CHECKER_ERROR",
+   "keep": [
+    "kernel/target/release/leap-kernel"
+   ],
+   "why": "leap-kernel follows Lean 4.38 and declines export format 3.1; this is leap's main branch, which reads only that"
   }
  }
 }

@@ -113,7 +113,9 @@ partial def constant (n : Name) : P Unit := do
       [("induct", toJson (← nameId cv.induct)), ("cidx", toJson cv.cidx),
        ("numParams", toJson cv.numParams), ("numFields", toJson cv.numFields)])
     let mut recs := #[]
-    for r in v.all.map mkRecName ++ (List.range v.numNested).map fun i => .str v.all.head! s!"rec_{i + 1}" do
+    let recNames : List Name := v.all.map mkRecName ++
+      (List.range v.numNested).map fun (i : Nat) => Name.str v.all.head! s!"rec_{i + 1}"
+    for r in recNames do
       if (← read).env.contains r then
         modify fun s => { s with done := s.done.insert r }
         recs := recs.push <| Json.mkObj [("name", toJson (← nameId r))]
