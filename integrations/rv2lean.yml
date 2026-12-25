@@ -30,7 +30,7 @@ jobs:
       - name: Build
         working-directory: .
         run: lake build RV2Lean
-      - uses: ANRGUSC/lean-certify@2d8b37920132baefa6ae1ddcdae195d5d1f185e9
+      - uses: ANRGUSC/lean-certify@d71aceec59cfb762379307c99fb224cd83a24a95
         with:
           working-directory: .
           checkers: doppio,con-leche,leap,nanoda
