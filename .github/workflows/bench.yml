@@ -42,7 +42,7 @@ jobs:
           import json, os, subprocess
           name = "${{ matrix.checker }}"
           root = os.environ["RUNNER_TEMP"] + "/arena/_build/checkers"
-          base = f"{root}/{name}/src" if os.path.isdir(f"{root}/{name}/src") else f"{root}/{name}"
+          base = f"{root}/{name}" if name == "official" else f"{root}/{name}/src"
           keep = [k for k in json.load(open("benchmarks/checkers.json"))["checkers"][name]["keep"] if os.path.exists(f"{base}/{k}")]
           assert keep, "nothing was built"
           rel = os.path.relpath(base, root)
@@ -106,9 +106,9 @@ jobs:
           python3 benchmarks/bench.py arena ${{ matrix.checker }} "$A" out.json
           benchmarks/show.sh conformance-${{ matrix.checker }} out.json
 
-  projects:
+  projects: # takes hours of runner time: put [projects] in the commit message, or start it by hand
     needs: checkers
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[projects]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     strategy:
@@ -146,9 +146,9 @@ jobs:
           python3 benchmarks/bench.py project ${{ matrix.project }} "$TARGET" "$A" out.json
           benchmarks/show.sh project-${{ matrix.project }} out.json
 
-  library:
+  library: # takes hours of runner time: put [projects] in the commit message, or start it by hand
     needs: checkers
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[projects]')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
