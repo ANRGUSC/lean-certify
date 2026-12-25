@@ -10,7 +10,7 @@ from fakes import FakeProject, Records, world
 
 class Honesty(FakeProject):
     def test_certified(self):
-        for c in ("doppio", "con-leche", "leap"):
+        for c in ("doppio", "con-leche", "leap", "nanoda"):
             self.checker(c)
         self.assertEqual(self.check("--all"), 0, self.text)
         self.assertEqual(set(self.verdicts().values()), {"ACCEPTED"})
@@ -109,7 +109,8 @@ class Honesty(FakeProject):
     def test_statuses(self):
         table = {"doppio": {1: "REJECTED", 2: "DECLINED", 3: "RESOURCE_LIMIT", 125: "CHECKER_ERROR", 77: "CHECKER_ERROR"},
                  "con-leche": {1: "REJECTED", 2: "DECLINED", 3: "CHECKER_ERROR", 134: "CHECKER_ERROR"},
-                 "leap": {1: "REJECTED", 2: "DECLINED", 3: "CHECKER_ERROR", 101: "CHECKER_ERROR"}}
+                 "leap": {1: "REJECTED", 2: "DECLINED", 3: "CHECKER_ERROR", 101: "CHECKER_ERROR"},
+                 "nanoda": {1: "DECLINED", 101: "REJECTED", 2: "CHECKER_ERROR"}}
         for name, statuses in table.items():
             for status, verdict in statuses.items():
                 self.checker(name, "print('something')", status)
@@ -119,7 +120,7 @@ class Honesty(FakeProject):
                 self.assertEqual((self.bundle / f"{name}.stdout.txt").read_text(), "something\n")
 
     def test_status_0_without_the_acceptance_line(self):
-        for name in ("doppio", "con-leche", "leap"):
+        for name in ("doppio", "con-leche", "leap", "nanoda"):
             self.checker(name, "pass")
             self.assertEqual(self.check("--checker", name), 1)
             self.assertEqual(self.verdicts(), {name: "CHECKER_ERROR"})
@@ -158,6 +159,17 @@ class Honesty(FakeProject):
         self.exports(self.exports().replace("3.1.0", "3.2.0"))
         self.assertEqual(self.check("--checker", "leap"), 1)
         self.assertEqual(self.verdicts(), {"leap": "UNSUPPORTED"})
+
+    def test_lean_version_that_the_checker_does_not_support(self):
+        self.checker("leap")
+        self.exports(self.exports().replace('"version": "4.37.1"', '"version": "4.26.0"').replace('"version":"4.37.1"', '"version":"4.26.0"'))
+        self.assertEqual(self.check("--checker", "leap"), 1)
+        self.assertEqual(self.verdicts(), {"leap": "UNSUPPORTED"})
+
+    def test_nanoda_accepts_fewer_declarations(self):
+        self.checker("nanoda", "print('Checked 1 declarations with no errors')")
+        self.assertEqual(self.check("--checker", "nanoda"), 1)
+        self.assertEqual(self.verdicts(), {"nanoda": "CHECKER_ERROR"})
 
     def test_advisory_mode_exits_0_with_the_true_verdict(self):
         self.checker("doppio", "print('verdict 1')", 1)

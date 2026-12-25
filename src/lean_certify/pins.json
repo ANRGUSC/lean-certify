@@ -44,6 +44,27 @@
       "product": "kernel/target/release/leap-kernel",
       "formats": [
         "3.1"
+      ],
+      "lean_from": [
+        4,
+        35
+      ]
+    },
+    "nanoda": {
+      "source": "https://github.com/ammkrn/nanoda_lib",
+      "commit": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+      "lineage": "nanoda",
+      "design": "written in Rust, independently of Lean's own kernel; no soundness proof",
+      "build": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked"
+      ],
+      "build_dir": ".",
+      "product": "target/release/nanoda_bin",
+      "formats": [
+        "3.1"
       ]
     }
   },

@@ -33,7 +33,7 @@ jobs:
       - uses: ANRGUSC/lean-certify@2d8b37920132baefa6ae1ddcdae195d5d1f185e9
         with:
           working-directory: .
-          checkers: doppio,con-leche,leap
+          checkers: doppio,con-leche,leap,nanoda
           modules: >-
             RV2Lean.Core RV2Lean.Flow RV2Lean.Layout RV2Lean.Total RV2Lean.Rules RV2Lean.Stride RV2Lean.Counted RV2Lean.Protocol RV2Lean.Wire
           mode: advisory

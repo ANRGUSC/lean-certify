@@ -33,7 +33,7 @@ jobs:
       - uses: ANRGUSC/lean-certify@2d8b37920132baefa6ae1ddcdae195d5d1f185e9
         with:
           working-directory: lean
-          checkers: doppio,con-leche,leap
+          checkers: doppio,con-leche,leap,nanoda
           modules: >-
             Wasm2Lean.Soundness Wasm2Lean.SoundnessLink Wasm2Lean.MemLemmas Wasm2Lean.Frame
           mode: advisory

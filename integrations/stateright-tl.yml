@@ -33,7 +33,7 @@ jobs:
       - uses: ANRGUSC/lean-certify@2d8b37920132baefa6ae1ddcdae195d5d1f185e9
         with:
           working-directory: verification/lean
-          checkers: doppio,con-leche,leap
+          checkers: doppio,con-leche,leap,nanoda
           modules: >-
             Proofs.Main Proofs.Sanity
           mode: advisory

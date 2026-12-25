@@ -47,7 +47,7 @@ Add this after the step that runs `lake build`. Replace `COMMIT` with a full com
           mode: advisory                 # default: required, which fails the job unless all is certified
 ```
 
-It writes a job summary and uploads the evidence. [action.yml](action.yml) describes every input. Building con-leche or leap takes some minutes; the action caches them. [ci.yml](.github/workflows/ci.yml) shows a complete job.
+It writes a job summary and uploads the evidence. [action.yml](action.yml) describes every input. Building con-leche, leap or nanoda takes some minutes; the action caches them. [ci.yml](.github/workflows/ci.yml) shows a complete job.
 
 ## Checkers
 
@@ -56,15 +56,16 @@ It writes a job summary and uploads the evidence. [action.yml](action.yml) descr
 | `doppio` | [Doppio](https://github.com/leanprover/doppio), x86-64 assembly. An experimental research preview | con-leche | nothing |
 | `con-leche` | [con-leche](https://github.com/leanprover/con-leche), written in Lean and proved consistent | con-leche | elan |
 | `leap` | [leap-kernel](https://github.com/zksecurity/leap), written in Rust | leap | Rust 1.88 |
+| `nanoda` | [nanoda](https://github.com/ammkrn/nanoda_lib), written in Rust. No soundness proof | nanoda | Rust |
 
-Doppio and con-leche share one design, so for a second opinion add `leap`. Each checker is installed at a fixed commit ([pins.json](src/lean_certify/pins.json)). A checker that is missing is reported as `NOT_RUN` and fails the check. No other checker takes its place.
+Doppio and con-leche share one design, so for a second opinion add `nanoda` or `leap`. [What we measured](docs/checkers.md) compares them. Each checker is installed at a fixed commit ([pins.json](src/lean_certify/pins.json)). A checker that is missing is reported as `NOT_RUN` and fails the check. No other checker takes its place.
 
 ## Limits
 
 - A certified theorem is proved. Whether its statement says what you meant is for you to judge, and so is whether its definitions match the real system.
 - One export holds all selected theorems. If one of them uses `sorry`, `native_decide` or a project axiom, Doppio and con-leche decline the export as a whole. `lean-certify audit` names those theorems, and you can check the others by name.
-- Lean 4.35.0 and later bring the exporter. For 4.15 to 4.34, run `lean-certify doctor --install exporter`; only the versions in `pins.json` work.
-- leap documents support for Lean 4.35 to 4.37. It does not read exports from 4.38 (`UNSUPPORTED`), and with 4.34 our example theorem about strings runs into the time limit (`TIMEOUT`).
+- Lean 4.35.0 and later bring the exporter. For 4.19 to 4.34, run `lean-certify doctor --install exporter`; only the versions in `pins.json` work.
+- Lean versions: doppio and con-leche decline ordinary arithmetic from before 4.29. leap covers 4.35 to 4.37, and nanoda up to 4.37. Outside its range a checker reports `UNSUPPORTED` or `DECLINED`.
 - All selected modules are imported together. Modules that define the same name, such as two programs with a `main`, have to be checked in separate runs.
 - Auxiliary theorems that Lean makes, such as `f.match_1.eq_1`, are checked only where a selected theorem uses them. The result gives their number.
 - The memory limit is sampled, so a program can exceed it for some milliseconds.

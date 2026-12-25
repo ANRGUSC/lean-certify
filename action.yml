@@ -6,7 +6,7 @@ inputs:
     description: Directory of the Lean project. Run `lake build` there before this action.
     default: .
   checkers:
-    description: Comma-separated list of doppio, con-leche and leap. con-leche and leap are built once and cached.
+    description: Comma-separated list of doppio, con-leche, leap and nanoda. All but doppio are built once and cached.
     default: doppio
   theorems:
     description: Full theorem names, separated by whitespace or commas. Empty means every theorem of the modules or the project.

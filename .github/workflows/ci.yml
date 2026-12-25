@@ -45,7 +45,7 @@ jobs:
           key: ci-checkers-${{ hashFiles('src/lean_certify/pins.json') }}
       - run: |
           cd "$RUNNER_TEMP"
-          for c in doppio con-leche leap; do
+          for c in doppio con-leche leap nanoda; do
             PYTHONPATH="$GITHUB_WORKSPACE/src" python3 -m lean_certify doctor --install "$c"
           done
 
@@ -79,7 +79,7 @@ jobs:
           name: bundles-${{ matrix.toolchain }}
           path: ${{ runner.temp }}/bundles
 
-  # Lean before 4.34: does the probe compile and does one checker certify the demo?
+  # Lean before 4.34: con-leche and Doppio decline ordinary arithmetic before 4.29, so nanoda has to certify it.
   older:
     needs: checkers
     runs-on: ubuntu-latest
@@ -106,6 +106,7 @@ jobs:
           lake build Demo.Basic
           python3 -m lean_certify doctor --install exporter
           python3 -m lean_certify check --module Demo.Basic --all --advisory
+          python3 -m lean_certify check --module Demo.Basic --checker nanoda --out ../nanoda
           cat .lake/lean-certify/*.stdout.txt .lake/lean-certify/*.stderr.txt | cut -c1-300 | head -20
 
   action:

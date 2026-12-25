@@ -174,6 +174,9 @@ class Checker:
                     f"this export has format {export.format_version() or 'unknown'}")
         return None
 
+    def prepare(self, workdir: Path, evidence: Path):
+        """Write what the checker reads besides the export."""
+
     def arguments(self, export) -> list[str]:
         return ["export.ndjson"]
 
@@ -255,6 +258,15 @@ class Leap(Checker):
     accept_line = re.compile(r"^checked \d+ declaration groups", re.M)
     reads_stdin = True
 
+    def unsupported(self, export):
+        # On exports of older versions leap rejected valid theorems or ran out of resources (docs/checkers.md).
+        version = str(export.meta.get("lean", {}).get("version", ""))
+        m = re.match(r"(\d+)\.(\d+)", version)
+        low = self.pin["lean_from"]
+        if not m or [int(m[1]), int(m[2])] < low:
+            return f"leap documents support from Lean {low[0]}.{low[1]} on; this export is from Lean {version or 'unknown'}"
+        return super().unsupported(export)
+
     def arguments(self, export):
         return []
 
@@ -262,7 +274,32 @@ class Leap(Checker):
         return {"KERNEL_THREADS": str(min(os.cpu_count() or 1, 8))}
 
 
-CHECKERS = {c.name: c for c in (Doppio, ConLeche, Leap)}
+class Nanoda(Checker):
+    name = "nanoda"
+    documented_in = "README.md, section 'Configuration options', and src/main.rs"
+    # It panics (101) on a type error. Status 1 is any other error, such as an axiom that is not permitted.
+    statuses = {0: "ACCEPTED", 1: "DECLINED", 101: "REJECTED"}
+    accept_line = re.compile(r"^Checked (\d+) declarations with no errors$", re.M)
+    config = {"export_file_path": "export.ndjson", "use_stdin": False, "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+              "unpermitted_axiom_hard_error": True, "nat_extension": True, "string_extension": True,
+              "stack_size_bytes": 2**30, "print_success_message": True}
+
+    def prepare(self, workdir, evidence):
+        text = json.dumps(self.config | {"num_threads": min(os.cpu_count() or 1, 8)}, indent=1) + "\n"
+        (workdir / "nanoda.json").write_text(text)
+        (evidence / "nanoda.json").write_text(text)
+
+    def arguments(self, export):
+        return ["nanoda.json"]
+
+    def contradiction(self, stdout, export):
+        m = self.accept_line.search(stdout)
+        if m and int(m[1]) < export.records:  # it also counts constructors and recursors
+            return f"it accepted {m[1]} declarations, but the export holds at least {export.records}"
+        return super().contradiction(stdout, export)
+
+
+CHECKERS = {c.name: c for c in (Doppio, ConLeche, Leap, Nanoda)}
 DEFAULT = ["doppio"]
 
 
@@ -301,6 +338,7 @@ def check(name: str, export, workdir: Path, evidence: Path, timeout: float, memo
     args = c.arguments(export)
     rec["command"] = " ".join([name, *args]) + (" < export.ndjson" if c.reads_stdin else "")
     out, err = evidence / f"{name}.stdout.txt", evidence / f"{name}.stderr.txt"
+    c.prepare(workdir, evidence)
     try:
         r = run([str(checker_home(name) / "bin"), *args], cwd=workdir, stdout=out, stderr=err, timeout=timeout,
                 memory=memory, env=clean_env(**c.env()), stdin=workdir / "export.ndjson" if c.reads_stdin else None)

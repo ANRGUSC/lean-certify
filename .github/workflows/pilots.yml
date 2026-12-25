@@ -72,7 +72,7 @@ jobs:
         id: certify
         with:
           working-directory: target/${{ matrix.directory }}
-          checkers: doppio,con-leche,leap
+          checkers: doppio,con-leche,leap,nanoda
           modules: ${{ matrix.modules }}
           mode: required
           artifact-name: ${{ steps.name.outputs.artifact }}

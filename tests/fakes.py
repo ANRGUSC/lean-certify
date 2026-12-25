@@ -115,6 +115,7 @@ ACCEPT = {
     "con-leche": "import json; n = sum('ie' not in r and 'in' not in r and 'il' not in r and 'meta' not in r for r in map(json.loads, open('export.ndjson')))\n"
                  "print(f'con-leche: accepted {n} declarations (--verified)')",
     "leap": "import sys; sys.stdin.read(); print('checked 3 declaration groups (1 threads configured)', file=sys.stderr)",
+    "nanoda": "assert os.path.exists('nanoda.json'); print('Checked 99 declarations with no errors')",
 }
 
 

@@ -92,21 +92,14 @@ class Demo(unittest.TestCase):
         # Someone else can repeat it without the project.
         self.assertEqual(tool("reproduce", self.bundles / "good")[0], 0)
 
-    def test_checker_of_another_lineage(self):
-        if self.minor < 35:
-            # leap documents support from Lean 4.35 on. With this toolchain it finds no end on a string computation
-            # that the other checkers accept, and the tool has to say TIMEOUT. The other theorems are accepted.
-            status, _, r = self.check("leap-string", "Demo.greeting", "--checker", "leap", "--timeout", "30")
-            self.assertEqual((status, self.verdicts(r)), (1, {"leap": "TIMEOUT"}))
-            status, _, r = self.check("leap", "Demo.two", "Demo.add_swap", "Demo.mask", "Demo.Range.lo_add_width",
-                                      "Demo.Tree.mirror_mirror", "--checker", "leap")
-        else:
-            status, _, r = self.check("leap", *GOOD, "--checker", "leap")
-        if self.minor >= 38:  # format 3.2, which the pinned leap does not read
-            self.assertEqual((status, self.verdicts(r)), (1, {"leap": "UNSUPPORTED"}))
-        else:
-            self.assertEqual((status, self.verdicts(r)), (0, {"leap": "ACCEPTED"}))
-            self.assertEqual(r["outcome"]["checker_lineages"], ["leap"])
+    def test_checkers_of_other_lineages(self):
+        for c, supported in (("leap", 35 <= self.minor < 38), ("nanoda", self.minor < 38)):  # 4.38 exports format 3.2
+            status, _, r = self.check(c, *GOOD, "--checker", c)
+            if supported:
+                self.assertEqual((status, self.verdicts(r)), (0, {c: "ACCEPTED"}))
+                self.assertEqual(r["outcome"]["checker_lineages"], [c])
+            else:
+                self.assertEqual((status, self.verdicts(r)), (1, {c: "UNSUPPORTED"}))
 
     def test_one_theorem_by_name(self):
         status, _, r = self.check("one", "Demo.Tree.mirror_mirror")
@@ -189,7 +182,7 @@ class Demo(unittest.TestCase):
             thms["Demo", "add_swap"]["value"] = thms["Demo", "two"]["value"]
 
         edited = self.edit(path, change)
-        for c in ("doppio", "con-leche") + (("leap",) if self.minor < 38 else ()):
+        for c in ("doppio", "con-leche") + (("leap",) if 35 <= self.minor < 38 else ()) + (("nanoda",) if self.minor < 38 else ()):
             status, _, r = self.check("bad-proof", "Demo.add_swap", "--export", edited, "--checker", c)
             self.assertEqual((status, r["theorems"][0]["statement_match"], self.verdicts(r)), (1, "MATCH", {c: "REJECTED"}))
 
