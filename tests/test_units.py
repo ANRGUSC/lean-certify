@@ -109,6 +109,13 @@ class Action(FakeProject):
         self.assertIn("certified=false", self.outputs.read_text())
         self.assertIn("NOT CERTIFIED", self.summary.read_text())
 
+    def test_module_without_theorems_is_annotated(self):
+        self.checker("doppio")
+        with mock.patch("builtins.print") as said:
+            self.assertEqual(self.run_action(IN_MODULES="A Gone"), 0)
+        lines = [c.args[0] for c in said.call_args_list if c.args]
+        self.assertIn("::warning title=lean-certify::Gone holds no theorem of its own, so nothing was certified for it", lines)
+
     def test_checker_that_cannot_be_installed(self):
         self.assertEqual(self.run_action(), 1)
         self.assertIn("NOT_RUN", self.summary.read_text())

@@ -155,6 +155,17 @@ class Honesty(FakeProject):
         self.assertEqual(self.verdicts(), {"doppio": "EXPORT_FAILED"})
         self.assertIn("No theorem was selected", self.text)
 
+    def test_module_without_theorems_is_pointed_out(self):
+        self.checker("doppio")
+        self.assertEqual(self.check("--module", "A", "--module", "Gone", "--module", "Gone"), 0)
+        self.assertEqual(self.result["warnings"], ["Gone holds no theorem of its own, so nothing was certified for it"])
+        self.assertIn("Warning: Gone holds no theorem", self.text)
+        self.assertIn("- Warning: Gone holds no theorem", (self.bundle / "summary.md").read_text())
+        self.assertEqual(self.tool("reproduce", self.bundle)[0], 0)
+        for args in (("--module", "A"), (), ("--module", "A", "--module", "Gone", "A.good")):
+            self.assertEqual(self.check(*args), 0)
+            self.assertEqual(self.result["warnings"], [], args)
+
     def test_format_that_the_checker_does_not_read(self):
         self.checker("leap")
         self.exports(self.exports().replace("3.1.0", "3.2.0"))

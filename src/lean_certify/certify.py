@@ -89,6 +89,14 @@ def _key(text: str) -> tuple:
         raise SetupError(str(e)) from None
 
 
+def empty_modules(modules, theorems, rows: list[dict]) -> list[str]:
+    """Warn about modules that were named as a whole and hold no theorem to select: a moved proof looks like this."""
+    if theorems:
+        return []
+    found = {_key(r["module"]) for r in rows if r["module"]}
+    return [f"{m} holds no theorem of its own, so nothing was certified for it" for m in dict.fromkeys(modules) if _key(m) not in found]
+
+
 def wanted_by_name(names) -> list[dict]:
     return [{"key": _key(n), "name": n, "module": None, "statement": None, "digest": None} for n in names]
 
@@ -168,7 +176,7 @@ def run_checks(names, export: Export | None, export_file: Path | None, blocked: 
 
 
 def new_result(*, mode: str, project_facts: dict, export: Export | None, export_facts: dict, rows, allowed,
-               declared_axioms, auxiliary: int, runs, reproduce: list[str], elaborated: bool) -> dict:
+               declared_axioms, auxiliary: int, warnings: list[str], runs, reproduce: list[str], elaborated: bool) -> dict:
     meta = export.meta if export else {}
     export_facts["exporter"]["version"] = meta.get("exporter", {}).get("version")
     result = {
@@ -188,6 +196,7 @@ def new_result(*, mode: str, project_facts: dict, export: Export | None, export_
         "axiom_policy": {"standard": list(STANDARD_AXIOMS), "also_allowed": allowed},
         "theorems": rows,
         "auxiliary_theorems": auxiliary,
+        "warnings": warnings,
         "declared_axioms": [{"name": a, "class": axiom_class(a)} for a in declared_axioms],
         "checkers": runs,
         "levels": {},

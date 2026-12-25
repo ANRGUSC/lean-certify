@@ -62,6 +62,8 @@ def check() -> int:
         return 2
     result = json.loads((bundle / "result.json").read_text())
     emit("GITHUB_STEP_SUMMARY", (bundle / "summary.md").read_text())
+    for w in result.get("warnings", ()):
+        print("::warning title=lean-certify::" + w.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"))
     emit("GITHUB_OUTPUT", f"certified={str(result['outcome']['certified']).lower()}\nbundle={bundle}")
     return status
 

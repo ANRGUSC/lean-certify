@@ -275,6 +275,7 @@
   "auxiliary_theorems": {
    "type": "integer"
   },
+  "warnings": {"type": "array", "items": {"type": "string"}, "description": "What the selection asked for and did not contain. Absent before schema version 1.1. Never the reason for a verdict."},
   "declared_axioms": {
    "type": "array",
    "items": {

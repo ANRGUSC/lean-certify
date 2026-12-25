@@ -47,6 +47,9 @@ Add this after the step that runs `lake build`. Replace `COMMIT` with a full com
           mode: advisory                 # default: required, which fails the job unless all is certified
 ```
 
+To let a weekly run turn red without ever blocking a pull request, use
+`mode: ${{ github.event_name == 'pull_request' && 'advisory' || 'required' }}`.
+
 It writes a job summary and uploads the evidence. [action.yml](action.yml) describes every input. Building con-leche, leap or nanoda takes some minutes; the action caches them. [ci.yml](.github/workflows/ci.yml) shows a complete job.
 
 ## Checkers
@@ -67,6 +70,7 @@ Doppio and con-leche share one design, so for a second opinion add `nanoda` or `
 - Lean 4.35.0 and later bring the exporter. For 4.19 to 4.34, run `lean-certify doctor --install exporter`; only the versions in `pins.json` work.
 - Lean versions: doppio and con-leche decline ordinary arithmetic from before 4.29. leap covers 4.35 to 4.37 and nanoda 4.26 to 4.37. So before 4.26 only theorems that need little arithmetic can be certified, and for 4.38 this tool has no second lineage yet. Outside its range a checker reports `UNSUPPORTED` or `DECLINED`.
 - All selected modules are imported together. Modules that define the same name, such as two programs with a `main`, have to be checked in separate runs.
+- If a module you name holds no theorem, the result warns about it and the verdict stays the same. If you name no module, everything that `lake build` built is checked, so new modules are covered without a list.
 - Auxiliary theorems that Lean makes, such as `f.match_1.eq_1`, are checked only where a selected theorem uses them. The result gives their number.
 - The memory limit is sampled, so a program can exceed it for some milliseconds.
 

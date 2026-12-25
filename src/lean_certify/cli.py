@@ -149,6 +149,7 @@ def cmd_check(args) -> int:
             mode="advisory" if args.advisory else "required", project_facts=facts, export=export,
             export_facts={"problem": problem, "modules": sel.modules, "exporter": who}, rows=rows, allowed=allowed,
             declared_axioms=sel.declared_axioms, auxiliary=sel.auxiliary, runs=runs, reproduce=steps,
+            warnings=certify.empty_modules(args.module, args.theorems, rows),
             elaborated=project is not None and bool(sel.theorems) and not sel.problems)
         if project and (project.root / "lake-manifest.json").exists():
             shutil.copyfile(project.root / "lake-manifest.json", bundle / "lake-manifest.json")
@@ -165,6 +166,8 @@ def _print(result: dict):
     print(report.headline(result))
     for reason in result["outcome"]["reasons"]:
         print(f"  - {reason}")
+    for w in result.get("warnings", ()):
+        print(f"Warning: {w}.")
 
 
 def cmd_audit(args) -> int:

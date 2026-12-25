@@ -32,7 +32,8 @@ def markdown(result: dict) -> str:
     if result["mode"] == "advisory" and not o["certified"]:
         out += ["Advisory mode: this does not fail the job.", ""]
     out += [f"- {_cell(r)}" for r in o["reasons"]]
-    if o["reasons"]:
+    out += [f"- Warning: {_cell(w)}." for w in result.get("warnings", ())]
+    if o["reasons"] or result.get("warnings"):
         out.append("")
     out += ["| Checker | Verdict | Lineage | Commit | Time, peak memory | Note |", "|---|---|---|---|---|---|"]
     for r in result["checkers"]:

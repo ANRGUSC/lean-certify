@@ -92,6 +92,10 @@ class Demo(unittest.TestCase):
         # Someone else can repeat it without the project.
         self.assertEqual(tool("reproduce", self.bundles / "good")[0], 0)
 
+    def test_module_that_only_imports_is_pointed_out(self):
+        status, _, r = self.check("empty", "--module", "Demo.Basic", "--module", "Demo")
+        self.assertEqual((status, [w.split()[0] for w in r["warnings"]]), (0, ["Demo"]))
+
     def test_checkers_of_other_lineages(self):
         for c, supported in (("leap", 35 <= self.minor < 38), ("nanoda", self.minor < 38)):  # 4.38 exports format 3.2
             status, _, r = self.check(c, *GOOD, "--checker", c)
