@@ -50,10 +50,6 @@
   "exporter": {
     "source": "https://github.com/leanprover/lean4export",
     "tags": {
-      "v4.15.0": "20c4a64aa1b76f7c79a6db15d089084359f8c3dc",
-      "v4.16.0": "062a37fd8570552efdb0685be2f999e3f54caba7",
-      "v4.17.0": "1191f659343c8f9382b092fa2d3c8259ae198cf9",
-      "v4.18.0": "5d306f7f8f2aeee7a0dfca25b46a36e522ad9690",
       "v4.19.0": "bae5a4a9c1cddec1fd97a82907cb5be9da884b2d",
       "v4.20.0": "ebd1bc16abce238f6f8e955ccb8206546a30b988",
       "v4.20.1": "1f2d0da1a78223ab1a211d0750ccbb300a474a22",

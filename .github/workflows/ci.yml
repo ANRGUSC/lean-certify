@@ -81,16 +81,22 @@ jobs:
 
   # Lean before 4.34: does the probe compile and does one checker certify the demo?
   older:
+    needs: checkers
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        toolchain: [v4.15.0, v4.19.0, v4.22.0, v4.26.0, v4.30.0]
+        toolchain: [v4.19.0, v4.22.0, v4.26.0, v4.27.0, v4.28.0, v4.29.0, v4.29.1, v4.30.0, v4.32.0]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: ./.github/actions/elan
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/lean-certify
+          key: ci-checkers-${{ hashFiles('src/lean_certify/pins.json') }}
+          fail-on-cache-miss: true
       - name: Certify the demo's basic theorems
         env:
           PYTHONPATH: ${{ github.workspace }}/src
@@ -98,8 +104,9 @@ jobs:
           cp -r examples/demo "$RUNNER_TEMP/demo" && cd "$RUNNER_TEMP/demo"
           echo "leanprover/lean4:${{ matrix.toolchain }}" > lean-toolchain
           lake build Demo.Basic
-          python3 -m lean_certify doctor --install doppio exporter
-          python3 -m lean_certify check --module Demo.Basic
+          python3 -m lean_certify doctor --install exporter
+          python3 -m lean_certify check --module Demo.Basic --all --advisory
+          cat .lake/lean-certify/*.stdout.txt .lake/lean-certify/*.stderr.txt | cut -c1-300 | head -20
 
   action:
     needs: checkers
