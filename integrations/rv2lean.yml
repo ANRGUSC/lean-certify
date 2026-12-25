@@ -1,5 +1,5 @@
 # Ready to apply: copy to .github/workflows/certify.yml in ANRGUSC/rv2lean.
-# Advisory: it reports the verdict in the job summary and never fails because of it.
+# Weekly and manual runs fail unless everything is certified. On a pull request the verdict is only reported.
 name: lean-certify
 on:
   schedule:
@@ -30,10 +30,9 @@ jobs:
       - name: Build
         working-directory: .
         run: lake build RV2Lean
-      - uses: ANRGUSC/lean-certify@d71aceec59cfb762379307c99fb224cd83a24a95
+      - uses: ANRGUSC/lean-certify@a7a2a89553e9590112e53f5c5c22691021b2e864
         with:
           working-directory: .
           checkers: doppio,con-leche,leap,nanoda
-          modules: >-
-            RV2Lean.Core RV2Lean.Flow RV2Lean.Layout RV2Lean.Total RV2Lean.Rules RV2Lean.Stride RV2Lean.Counted RV2Lean.Protocol RV2Lean.Wire
-          mode: advisory
+          # No module list: every module that the build step built is checked, so new ones are included.
+          mode: ${{ github.event_name == 'pull_request' && 'advisory' || 'required' }}

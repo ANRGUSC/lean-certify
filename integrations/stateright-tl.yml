@@ -1,5 +1,5 @@
 # Ready to apply: copy to .github/workflows/certify.yml in ANRGUSC/stateright-tl.
-# Advisory: it reports the verdict in the job summary and never fails because of it.
+# Weekly and manual runs fail unless everything is certified. On a pull request the verdict is only reported.
 name: lean-certify
 on:
   schedule:
@@ -30,10 +30,10 @@ jobs:
       - name: Build
         working-directory: verification/lean
         run: lake exe cache get && lake build
-      - uses: ANRGUSC/lean-certify@d71aceec59cfb762379307c99fb224cd83a24a95
+      - uses: ANRGUSC/lean-certify@a7a2a89553e9590112e53f5c5c22691021b2e864
         with:
           working-directory: verification/lean
           checkers: doppio,con-leche,leap,nanoda
           modules: >-
             Proofs.Main Proofs.Sanity
-          mode: advisory
+          mode: ${{ github.event_name == 'pull_request' && 'advisory' || 'required' }}
