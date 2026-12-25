@@ -10,7 +10,7 @@ Measured on 2026-12-25 on GitHub's 4-core runners. The numbers come from [benchm
 - **con-leche, con-ron and con-agua are not a second opinion on Doppio.** All four rest on con-leche's rules.
 - **If a checker declines,** report it as declined and look at the axioms. Do not count another checker of the same lineage instead.
 
-By project: use Doppio with nanoda for all nine. `rv2lean`, `stateright-tl`, `wasm2lean`, `verilog2lean`, `python-lean`, `arm2lean` and `cortexm2lean` can add leap. `antt2lean` is on Lean 4.19, where only simple theorems can be checked. `wasm2lean`'s `Showcase.Arith` uses compiled computation, so nothing can certify it under the standard axioms. cLEANsheet has no theorems worth certifying.
+By project: use Doppio with nanoda, except in `antt2lean`. `rv2lean`, `stateright-tl`, `wasm2lean`, `verilog2lean`, `python-lean`, `arm2lean` and `cortexm2lean` can add leap. `antt2lean` is on Lean 4.19, which nanoda and leap do not support reliably, so only Doppio is left, and only for theorems that need little arithmetic. `wasm2lean`'s `Showcase.Arith` uses compiled computation, so nothing can certify it under the standard axioms. cLEANsheet has no theorems worth certifying.
 
 ## Coverage of our projects
 
