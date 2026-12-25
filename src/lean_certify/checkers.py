@@ -282,7 +282,7 @@ class Nanoda(Checker):
     accept_line = re.compile(r"^Checked (\d+) declarations with no errors$", re.M)
     config = {"export_file_path": "export.ndjson", "use_stdin": False, "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
               "unpermitted_axiom_hard_error": True, "nat_extension": True, "string_extension": True,
-              "stack_size_bytes": 2**30, "print_success_message": True}
+              "stack_size_bytes": 2**30, "print_success_message": True, "print_axioms": False}
 
     def prepare(self, workdir, evidence):
         text = json.dumps(self.config | {"num_threads": min(os.cpu_count() or 1, 8)}, indent=1) + "\n"
