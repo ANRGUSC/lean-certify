@@ -1,6 +1,7 @@
 """The honesty rules, end to end through the command line."""
 
 import json
+import re
 import unittest
 
 from lean_certify import certify
@@ -162,9 +163,11 @@ class Honesty(FakeProject):
 
     def test_lean_version_that_the_checker_does_not_support(self):
         self.checker("leap")
-        self.exports(self.exports().replace('"version": "4.37.1"', '"version": "4.26.0"').replace('"version":"4.37.1"', '"version":"4.26.0"'))
-        self.assertEqual(self.check("--checker", "leap"), 1)
-        self.assertEqual(self.verdicts(), {"leap": "UNSUPPORTED"})
+        self.checker("nanoda")
+        for lean, nanoda in (("4.22.0", "UNSUPPORTED"), ("4.26.0", "ACCEPTED")):
+            self.exports(re.sub(r'("version": ?)"4\.37\.1"', rf'\1"{lean}"', self.exports()))
+            self.assertEqual(self.check("--checker", "leap", "--checker", "nanoda"), 1)
+            self.assertEqual(self.verdicts(), {"leap": "UNSUPPORTED", "nanoda": nanoda})
 
     def test_nanoda_accepts_fewer_declarations(self):
         self.checker("nanoda", "print('Checked 1 declarations with no errors')")

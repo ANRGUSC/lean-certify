@@ -65,6 +65,10 @@
       "product": "target/release/nanoda_bin",
       "formats": [
         "3.1"
+      ],
+      "lean_from": [
+        4,
+        26
       ]
     }
   },

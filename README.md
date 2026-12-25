@@ -65,7 +65,7 @@ Doppio and con-leche share one design, so for a second opinion add `nanoda` or `
 - A certified theorem is proved. Whether its statement says what you meant is for you to judge, and so is whether its definitions match the real system.
 - One export holds all selected theorems. If one of them uses `sorry`, `native_decide` or a project axiom, Doppio and con-leche decline the export as a whole. `lean-certify audit` names those theorems, and you can check the others by name.
 - Lean 4.35.0 and later bring the exporter. For 4.19 to 4.34, run `lean-certify doctor --install exporter`; only the versions in `pins.json` work.
-- Lean versions: doppio and con-leche decline ordinary arithmetic from before 4.29. leap covers 4.35 to 4.37, and nanoda up to 4.37. Outside its range a checker reports `UNSUPPORTED` or `DECLINED`.
+- Lean versions: doppio and con-leche decline ordinary arithmetic from before 4.29. leap covers 4.35 to 4.37 and nanoda 4.26 to 4.37. So before 4.26 only theorems that need little arithmetic can be certified, and for 4.38 this tool has no second lineage yet. Outside its range a checker reports `UNSUPPORTED` or `DECLINED`.
 - All selected modules are imported together. Modules that define the same name, such as two programs with a `main`, have to be checked in separate runs.
 - Auxiliary theorems that Lean makes, such as `f.match_1.eq_1`, are checked only where a selected theorem uses them. The result gives their number.
 - The memory limit is sampled, so a program can exceed it for some milliseconds.

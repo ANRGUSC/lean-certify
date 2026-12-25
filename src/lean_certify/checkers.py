@@ -169,6 +169,13 @@ class Checker:
         self.pin = PINS["checkers"][self.name]
 
     def unsupported(self, export) -> str | None:
+        # On exports of older versions leap and nanoda rejected valid theorems (docs/checkers.md).
+        low = self.pin.get("lean_from")
+        if low:
+            version = str(export.meta.get("lean", {}).get("version", ""))
+            m = re.match(r"(\d+)\.(\d+)", version)
+            if not m or [int(m[1]), int(m[2])] < low:
+                return f"{self.name} is supported from Lean {low[0]}.{low[1]} on; this export is from Lean {version or 'unknown'}"
         if not any(export.format_version().startswith(v + ".") for v in self.pin["formats"]):
             return (f"{self.name} at the pinned commit reads export formats {', '.join(self.pin['formats'])}; "
                     f"this export has format {export.format_version() or 'unknown'}")
@@ -257,15 +264,6 @@ class Leap(Checker):
     statuses = {0: "ACCEPTED", 1: "REJECTED", 2: "DECLINED", 3: "CHECKER_ERROR"}
     accept_line = re.compile(r"^checked \d+ declaration groups", re.M)
     reads_stdin = True
-
-    def unsupported(self, export):
-        # On exports of older versions leap rejected valid theorems or ran out of resources (docs/checkers.md).
-        version = str(export.meta.get("lean", {}).get("version", ""))
-        m = re.match(r"(\d+)\.(\d+)", version)
-        low = self.pin["lean_from"]
-        if not m or [int(m[1]), int(m[2])] < low:
-            return f"leap documents support from Lean {low[0]}.{low[1]} on; this export is from Lean {version or 'unknown'}"
-        return super().unsupported(export)
 
     def arguments(self, export):
         return []
