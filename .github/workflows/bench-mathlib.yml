@@ -1,0 +1,43 @@
+# All of Mathlib, exported by the Arena's own recipe. Large, so it runs only when this file changes or by hand.
+name: Bench Mathlib
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/bench-mathlib.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bench-mathlib
+  cancel-in-progress: true
+jobs:
+  mathlib:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h / /mnt | cat; free -g
+      - uses: ./.github/actions/elan
+      - uses: ./.github/actions/arena
+      - name: Build the checkers
+        run: |
+          rustup component add llvm-tools
+          cd "$RUNNER_TEMP/arena"
+          for c in doppio leap-kernel bee-lean con-ron; do python3 lka.py build-checker $c | tail -2; done
+      - name: Export Mathlib
+        run: |
+          cd "$RUNNER_TEMP/arena"
+          s=$(date +%s); python3 lka.py build-test mathlib | tail -20; echo "cache, build and export took $(( $(date +%s) - s )) s"
+          ls -la _build/tests/*.ndjson; df -h / | cat
+          # Only the export is needed from here on.
+          find _build/tests -mindepth 1 -maxdepth 1 -type d -exec rm -rf {} + ; rm -rf ~/.cache/mathlib; df -h / | cat
+      - name: Race
+        run: |
+          A="$RUNNER_TEMP/arena"
+          python3 benchmarks/bench.py files mathlib "$A" out.json 3 $(find "$A/_build/tests" -name 'mathlib.ndjson')
+          benchmarks/show.sh mathlib out.json
